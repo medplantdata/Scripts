@@ -77,7 +77,10 @@ TOC:
 19 nov - fixing plant normalizer and checking its results
 20 nov - normalizer fixing
 23 nov - Analysing the powo results then either fixing or adding to the DB
-
+24 nov - remoivng artificial hybrids continuing with adding powo to wand
+25 nov - fixing the website for the new plants adding map
+26 nov - DB backup and adding to the nomralizer
+2 Dec - sorting the excluded plant families
 
 
 5 may
@@ -4125,3 +4128,208 @@ tryna fix the website a bit
 
 website is mostly functional now 
 gonna go home
+
+
+25 nov - fixing the website for the new plants adding map
+
+plan:
+- make so that the extra stored info is present for plants currently only has the name family order
+- add map to wand plants
+- add filter options
+ 
+Done:
+
+https://www.perplexity.ai/session/d207f650-2ce3-4892-adb2-f3ec069fe95c
+okay so actually doing the map is going to be a bit more complicated and I am going to need a lot more help so imma skip for now
+
+so gonna work on being prepared for meeting tomorrow
+
+
+26 nov - DB backup and adding to the nomralizer
+
+files created: data-apg4-master(1)/data-apg4-master/nathans_version_apg.py
+files used: 
+files modified: target_disease_normalizer.ipynb
+
+
+plan:
+- backup wand
+- work on target normalizer
+
+
+done:
+Had meeting with gary and rian today and we made some plans for the future the db is gonna get tested and validated and that can be the section instead of the hypothesis
+testing from the proposal
+
+
+backing up wanddb and the website:
+I put it on the gary nathan shared drive as 20261126_backup.tar.gz in wand backups and it should hopefully be complete Im not really 
+sure how to check
+
+The website and the DB are backed up
+
+
+2 Dec - sorting the excluded plant families
+
+files created: powo_excluded_class_management(24_nov_res)/, data-apg4-master(1)/data-apg4-master/Nathans_version_apg4.csv,data-apg4-master(1)/data-apg4-master/nathans_version_apg.py
+files modified:
+files used: plant_normalizer.ipynb
+
+Plan:
+- figure which families were excluded and then find out which are angiosperm families so can add to the db
+
+Done:
+here are the families that were excluded by the powo normalizer:
+
+Zamiaceae
+Cupressaceae
+Podocarpaceae
+Cycadaceae
+Aspleniaceae
+Marattiaceae
+Pteridaceae
+Equisetaceae
+Hymenophyllaceae
+Lycopodiaceae
+Araucariaceae
+Pinaceae
+Gleicheniaceae
+Polypodiaceae
+Selaginellaceae
+Taxaceae
+Gnetaceae
+Ephedraceae
+Cyatheaceae
+Schizaeaceae
+Petiveriaceae
+Viburnaceae
+Dennstaedtiaceae
+Ginkgoaceae
+Welwitschiaceae
+Isoetaceae
+Ophioglossaceae
+Psilotaceae
+Dipteridaceae
+Marsileaceae
+Lindsaeaceae
+Osmundaceae
+Salviniaceae
+Lonchitidaceae
+Saccolomataceae
+Cystodiaceae
+Hypodematiaceae
+Matoniaceae
+Tiganophytaceae
+Thismiaceae
+Cochlospermaceae
+Impatiens
+Sciadopityaceae
+Cephalotaxaceae
+
+gonna try use pygbif to see what plant families are angiosperms apparently tracheophyta is all the vascular plants including angio gymno and ferns then 
+angio is also called magnoliophyta which subdivides into magnoliopsida and liliopsida (mono and dicot plants)
+
+gonna make it as a second helper script that will take the output of the powo normalizer and use that to make a csv for the update, the only issue is it will be difficult
+to use requests on the server so it will be easier to do a local thing:
+
+the following were listed as angio
+20     Petiveriaceae    angio
+21       Viburnaceae    angio
+38   Tiganophytaceae    angio
+39       Thismiaceae    angio
+40  Cochlospermaceae    angio
+
+
+okay so it seems now to me that some of the families here are accepted by the apg but are not in the gbif download for example Petiveriaceae
+scratch that only for Petiveriaceae
+
+the GBIF thing also has Rivinaceae as accepted as well as Compositae. Rivinaceae is supposed to go under Petiveriaceae
+https://www.perplexity.ai/session/ca33c382-0fbc-45b8-9ab5-f76bff424190
+niether of these should be accepted
+
+So i am putting antigravity to work with the apg paper and the gbif apg dataset:
+hello, please compare the apg 4 dataset that I have provided aginst the actual APG paper in pdf. I want to know what mistakes and errors have been made in the dataset. When errors have been found please explain the in a markdown document. Then please provide 2 new csv files. The first csv file must be a refined version of the current one without the mistakes. with the second please mine the order family backbone and make it available as a csv. A bonus in the csv mining the paper has synonyms of the families.
+
+I will see what it comes up with otherwise I will just make the changes to the dataset manually and accept that
+
+okay so it came back and found the same errors that I found above and quite a few more. They are more than I can check on my own (time + energy) and it seems like they
+arent thaaaat deep especially for how my code works. It added synonymns not present which shouldnt be a problem because my code automatically spits out families not
+in apg and none of the ones it addded are in the powo families angiosperms that got a mismatch with powo.
+It does claim mistakes with the nomenclatural status but that is not something wand stores.
+
+
+Fixes to apg dataset:
+-  Petiveriaceae added
+- Rivinaceae was linked to accepted name petiveriaceae
+- Compositae was linked to accepted name asteraceae
+(the above were validated using the APG paper)
+
+
+done :) now tomorrow must figure out these other powo families that dont appear to have a home
+
+
+
+3 Dec - sorting out the cryptic angiosperm families from powo and adding back to the db
+
+files used:
+files created:
+files modified: data-apg4-master(1)/data-apg4-master/Nathans_version_apg4.csv,data-apg4-master(1)/data-apg4-master/nathans_version_apg.py
+
+plan:
+- figure out what the accpeted family names are for the angiosperms not in apg that were excluded (minus Petiveriaceae)
+- update the APG4 nathans version
+- deal with the Impatiens error thing
+
+Done:
+the following were listed as angio
+20     Petiveriaceae    angio
+21       Viburnaceae    angio
+38   Tiganophytaceae    angio
+39       Thismiaceae    angio
+40  Cochlospermaceae    angio
+
+this from yetserday^^
+
+Petiveriaceae is accepted and was added to the data-apg4-master(1)/data-apg4-master/Nathans_version_apg4.csv
+
+gonna search on powo to see what they have to say about the families:
+so all except for Cochlospermaceae and Thismiaceae are listed as accpeted fams in powo 
+
+Cochlospermaceae is listed in powo as a synonym of Bixaceae which is accepted in APG
+Thismiaceae is not in powo
+
+in the wcvp download the genus Relictithismia is what has that family name (thism...) but in the website there is no family listed (https://powo.science.kew.org/taxon/urn:lsid:ipni.org:names:77337740-1)
+
+in the APG4 they say it is probably justified in being its own clade but need more research. It seems to be absorbed into Burmanniaceae.
+
+
+The changes:
+Cochlospermaceae is going to be put as Bixaceae
+Thismiaceae is going to be Burmanniaceae
+Tiganophytaceae is new (2020) but is southern africa only family so best believe we gonna add this boi
+Viburnaceae is becoming Adoxaceae
+
+Adding this to NAthans version APG4 now
+
+Looks like that is shap 
+
+wonko is cooking up a fresh batch of plants I will add them to the db now. 
+I really need to cook up a better way of adding things to the db.e
+
+using exactly the same commands as on 24 Nov
+
+mysql> show warnings;
++---------+------+---------------------------------------------------------------+
+| Level   | Code | Message                                                       |
++---------+------+---------------------------------------------------------------+
+| Warning | 1062 | Duplicate entry '308568-348' for key 'plant_location.PRIMARY' |
+| Warning | 1062 | Duplicate entry '308570-348' for key 'plant_location.PRIMARY' |
++---------+------+---------------------------------------------------------------+
+2 rows in set (0.00 sec)
+
+
+so looking much better only 2 warnings for the locations:
+https://powo.science.kew.org/taxon/urn:lsid:ipni.org:names:77169784-1 it is for this plant and imma sommer ignore
+
+
+The only issue now is the Impatiens is listed as a family that plant with that was excluded
