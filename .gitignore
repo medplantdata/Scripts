@@ -20,4 +20,5 @@ data-apg4-master(1)
 test_powo_export_for_beastly_pc
 APG_IV (Deprecated do not use)
 Theraputic_Target_Database/*.txt
-
+NPASS/*.txt
+NPASS/*.csv

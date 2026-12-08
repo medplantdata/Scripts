@@ -64,7 +64,7 @@ TOC:
 14 oct - Fixing normalizer adding existing and lotus
 15 oct - fixing normalizer sorting out lotus
 16 oct - fixing website checking compounds and starting tree stuff
-21 oct - Chosing a phylogenetic tree and working on the plant]
+21 oct - Chosing a phylogenetic tree and working on the plant
 22 oct - Fixing plant normalizer normalizaaaaaaaa
 23 oct - powo adder and trying unsuccessfully to get the rwcvp taxonomic backbone
 26 oct - POWO normalier things
@@ -81,6 +81,7 @@ TOC:
 25 nov - fixing the website for the new plants adding map
 26 nov - DB backup and adding to the nomralizer
 2 Dec - sorting the excluded plant families
+3 Dec - sorting out the cryptic angiosperm families from powo and adding back to the db
 
 
 5 may
@@ -4333,3 +4334,67 @@ https://powo.science.kew.org/taxon/urn:lsid:ipni.org:names:77169784-1 it is for 
 
 
 The only issue now is the Impatiens is listed as a family that plant with that was excluded
+
+
+
+8 Dec - Trying to add npass to the database
+
+files created: NPASS/handling_npass.ipynbs
+files modified:
+files used:
+
+plan:
+- download and tidy NPASS
+- remove non-plant compounds
+- gooi npass compounds into the db
+
+Done:
+Downloaded the  1. Natural Products-General Information (~48 MB) file version 3 from 15/6/2025
+
+SO that is weird the file does not have smiles in it??
+
+2. Natural Products-Structure (~65 MB) was then downloaded
+
+kingdom_name
+Viridiplantae        26339
+Fungi                 6701
+n.a.                  5870
+Bacillati             5313
+Metazoa               3947
+Pseudomonadati         748
+Methanobacteriati       17
+Thermotogati             4
+Thermoproteati           1
+
+are what are in  the npass db I will take anything that is Viridiplantae
+
+NPC477694	InChI=1S/C16H16O5/c17-11-2-1-3-12(18)16(11)13(19)6-4-10-5-7-14-15(8-10)21-9-20-14/h5,7-8,19H,1-4,6,9H2	RPQDJLPVLPQRGX-UHFFFAOYSA-N	C1CC(=O)C(=C(CCC2=CC3=C(C=C2)OCO3)O)C(=O)C1
+NPC477694	InChI=1S/C16H16O5/c17-11-2-1-3-12(18)16(11)13(19)6-4-10-5-7-14-15(8-10)21-9-20-14/h5,7-8,19H,1-4,6,9H2	RPQDJLPVLPQRGX-UHFFFAOYSA-N	C1CC(=O)C(=C(CCC2=CC3=C(C=C2)OCO3)O)C(=O)C1
+
+above is duplicateed in the download
+
+there are 266 compounds that are in the plant compound pairs that are not in the compounds download or website
+73132  NPC490881  left_only
+73136  NPC491316  left_only
+73137  NPC491317  left_only
+73138  NPC491356  left_only
+73141  NPC491322  left_only
+...          ...        ...
+75481  NPC598767  left_only
+75482  NPC599069  left_only
+75483  NPC599060  left_only
+75485  NPC598889  left_only
+75493  NPC598678  left_only
+
+gonna inner join to remove:
+code to get the orphans:
+chk = plant_pairs.merge(compounds[['np_id']], on='np_id', how='left', indicator=True)
+orphans = chk[chk['_merge'].eq('left_only')]
+print(orphans.shape)
+print(orphans)
+
+There are around 1263 compounds that are listed with an inchikey but no smiles and no inchi. they literally have n.a. eg NPC510743,NPC539711,NPC522845
+gonna remove all of these ones
+
+
+all sorted and ready to add to wonko for a run which I will do tomorrow
