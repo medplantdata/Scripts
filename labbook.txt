@@ -82,6 +82,7 @@ TOC:
 26 nov - DB backup and adding to the nomralizer
 2 Dec - sorting the excluded plant families
 3 Dec - sorting out the cryptic angiosperm families from powo and adding back to the db
+8 Dec - Trying to add npass to the database
 
 
 5 may
@@ -4339,7 +4340,7 @@ The only issue now is the Impatiens is listed as a family that plant with that w
 
 8 Dec - Trying to add npass to the database
 
-files created: NPASS/handling_npass.ipynbs
+files created: NPASS/handling_npass.ipynb,NPASS/npass_for_normalization.csv
 files modified:
 files used:
 
@@ -4398,3 +4399,145 @@ gonna remove all of these ones
 
 
 all sorted and ready to add to wonko for a run which I will do tomorrow
+
+9 dec - runninig npass through the normalizer and adding to DB
+
+files created:
+files used:
+files modified:NPASS/handling_npass.ipynb,NPASS/npass_for_normalization.csv
+
+Plan:
+- make the npass go through the normalizer
+- add the npass to the database
+
+Done:
+Got an error about a smiles column so working on that 
+
+oaky so the normalizer also expects an nplikeness column of which npass has no nplikenss value 
+the quick and easy fix is to create an empty NP likeness will come back later to add the likenss score
+
+
+oaky so like I think it worked??????
+there are now:
+Compounds in starting file: 203 389
+Number of compounds pre-duplication after metal removal: 200 601
+Number compounds post duplication: 198 331
+Compounds folded from dupliction: 2 270
+New compounds standardised for the database: 96 829
+Compounds already in wand used for updating metadata: 101 502
+Total removed compounds: 106 560
+Errors and compounds in the db already: 104 290
+Error types:
+
+Existing compound    101502
+normalizedsmiles       1415
+Metal removal          1373
+Name: type, dtype: int64
+
+New wand columns: ['npass_id']
+Columns in new compounds that were excluded: ['id']
+
+Adding to DB:
+
+ALTER TABLE compounds 
+ADD `npass_id` VARCHAR(20);
+
+LOAD DATA LOCAL INFILE '/localdata/wand_data/npass_for_db.csv'
+INTO TABLE compounds 
+FIELDS TERMINATED BY ',' 
+OPTIONALLY ENCLOSED BY '"' 
+ESCAPED BY '' 
+LINES TERMINATED BY '\n'
+IGNORE 1 LINES
+(compound_id, smiles, inchi, inchi_key, name, synonyms, iupac, @np_likeness, dois, collections, coconut_id, cid, cas, lotus_id, wikidata_id,npass_id)
+SET np_likeness = NULLIF(@np_likeness, '');
+
++---------+------+---------------------------------------------------+
+| Level   | Code | Message                                           |
++---------+------+---------------------------------------------------+
+| Warning | 1265 | Data truncated for column 'npass_id' at row 956   |
+| Warning | 1265 | Data truncated for column 'npass_id' at row 1169  |
+| Warning | 1265 | Data truncated for column 'npass_id' at row 1852  |
+| Warning | 1265 | Data truncated for column 'npass_id' at row 2644  |
+| Warning | 1265 | Data truncated for column 'npass_id' at row 2796  |
+| Warning | 1265 | Data truncated for column 'npass_id' at row 2949  |
+| Warning | 1265 | Data truncated for column 'npass_id' at row 3492  |
+| Warning | 1265 | Data truncated for column 'npass_id' at row 3764  |
+| Warning | 1265 | Data truncated for column 'npass_id' at row 3971  |
+| Warning | 1265 | Data truncated for column 'npass_id' at row 4130  |
+| Warning | 1265 | Data truncated for column 'npass_id' at row 4433  |
+| Warning | 1265 | Data truncated for column 'npass_id' at row 4841  |
+| Warning | 1265 | Data truncated for column 'npass_id' at row 5062  |
+| Warning | 1265 | Data truncated for column 'npass_id' at row 5081  |
+| Warning | 1265 | Data truncated for column 'npass_id' at row 5260  |
+| Warning | 1265 | Data truncated for column 'npass_id' at row 5499  |
+| Warning | 1265 | Data truncated for column 'npass_id' at row 5623  |
+| Warning | 1265 | Data truncated for column 'npass_id' at row 5839  |
+| Warning | 1265 | Data truncated for column 'npass_id' at row 6127  |
+| War              etc
+
+so this is a fuck up but apparently i can just make the thing longer the longest id is 49 char and then do a load from file where I use REPLACE and then it loads in the
+data but replaces where it matches
+
+ALTER TABLE compounds MODIFY COLUMN npass_id VARCHAR(55);
+
+LOAD DATA LOCAL INFILE '/localdata/wand_data/npass_for_db.csv'
+REPLACE INTO TABLE compounds 
+FIELDS TERMINATED BY ',' 
+OPTIONALLY ENCLOSED BY '"' 
+ESCAPED BY '' 
+LINES TERMINATED BY '\n'
+IGNORE 1 LINES
+(compound_id, smiles, inchi, inchi_key, name, synonyms, iupac, @np_likeness, dois, collections, coconut_id, cid, cas, lotus_id, wikidata_id,npass_id)
+SET np_likeness = NULLIF(@np_likeness, '');
+
+I think the above worked
+
+so the above did work but I have now discovered that there are 131 smiles duplicates in wand
+
+
+CREATE TEMPORARY TABLE staging_npass (
+compound_id  INT UNSIGNED NOT NULL AUTO_INCREMENT,
+name TEXT,
+iupac MEDIUMTEXT,
+collections TEXT,
+dois TEXT,
+synonyms MEDIUMTEXT,
+cas VARCHAR(300),
+coconut_id VARCHAR(100),
+cid VARCHAR(100),
+lotus_id VARCHAR(20),
+wikidata_id VARCHAR(255),
+npass_id VARCHAR(55),
+PRIMARY KEY (compound_id));
+
+LOAD DATA LOCAL INFILE '/localdata/wand_data/staging_npass.csv'
+INTO TABLE staging_npass
+FIELDS TERMINATED BY ','
+OPTIONALLY ENCLOSED BY '"'
+ESCAPED BY ''
+LINES TERMINATED BY '\n'
+IGNORE 1 LINES 
+(compound_id,name,iupac,collections,dois,synonyms,cas,coconut_id,cid,lotus_id,wikidata_id,npass_id);
+
+UPDATE compounds
+JOIN staging_npass ON compounds.`compound_id` = staging_npass.`compound_id`
+SET compounds.`name` = staging_npass.`name`,
+compounds.`synonyms` = staging_npass.`synonyms`,
+compounds.`iupac` = staging_npass.`iupac`,
+compounds.`dois` = staging_npass.`dois`,
+compounds.`collections` = staging_npass.`collections`,
+compounds.`coconut_id` = staging_npass.`coconut_id`,
+compounds.`cid` = staging_npass.`cid`,
+compounds.`cas` = staging_npass.`cas`,
+compounds.`lotus_id` = staging_npass.`lotus_id`,
+compounds.`wikidata_id` = staging_npass.`wikidata_id`,
+compounds.`npass_id` = staging_npass.`npass_id`;
+
+
+Okay so all is shap shap awe except for the duplication in wand :(
+There are duplicate smiles which I feel like there shouldnt be 
+
+That is a problem for next year I recognised
+
+For now just gonna update the website so it adds the npass link
